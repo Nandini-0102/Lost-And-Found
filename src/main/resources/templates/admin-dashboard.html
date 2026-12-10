@@ -1,0 +1,103 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administrator</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container content-wrapper">
+    <h1 class="brand mb-3">Administration</h1>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <div class="row g-3 mb-4">
+        <div class="col"><div class="card p-3"><small>Lost</small><strong th:text="${lostCount}"></strong></div></div>
+        <div class="col"><div class="card p-3"><small>Found</small><strong th:text="${foundCount}"></strong></div></div>
+        <div class="col"><div class="card p-3"><small>Claimed</small><strong th:text="${claimedCount}"></strong></div></div>
+        <div class="col"><div class="card p-3"><small>Pending handover</small><strong th:text="${stuckCount}"></strong></div></div>
+    </div>
+
+    <section class="card p-3 mb-4">
+        <h2 class="h4">Claim policy</h2>
+        <form th:action="@{/admin/settings}" method="post" class="row g-2 align-items-end">
+            <div class="col"><label class="form-label">Exact matches required (1–5)</label><input class="form-control" type="number" min="1" max="5" name="requiredMatches" th:value="${requiredMatches}" required></div>
+            <div class="col"><label class="form-label">Attempts per student/item</label><input class="form-control" type="number" min="1" max="10" name="attemptLimit" th:value="${attemptLimit}" required></div>
+            <div class="col"><label class="form-label">Pending expiry days</label><input class="form-control" type="number" min="1" max="90" name="pendingExpiryDays" th:value="${pendingExpiryDays}" required></div>
+            <div class="col-auto"><button class="btn btn-primary">Save policy</button></div>
+        </form>
+    </section>
+
+    <section class="card p-3 mb-4">
+        <h2 class="h4">Add security staff</h2>
+        <form th:action="@{/admin/users/security}" method="post" class="row g-2">
+            <div class="col"><input class="form-control" name="rollNumber" maxlength="10" pattern="[A-Za-z0-9]{10}" placeholder="10-character staff ID" required></div>
+            <div class="col"><input class="form-control" type="password" name="password" minlength="12" placeholder="Strong temporary password" required></div>
+            <div class="col-auto"><button class="btn btn-primary">Create account</button></div>
+        </form>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Users</h2>
+        <div class="table-responsive"><table class="table table-sm table-bordered bg-white">
+            <thead><tr><th>Roll number</th><th>Role</th><th>Enabled</th><th>Actions</th></tr></thead>
+            <tbody><tr th:each="user : ${users}">
+                <td th:text="${user.rollNumber}"></td><td th:text="${user.role}"></td><td th:text="${user.enabled ? 'Yes' : 'No'}"></td>
+                <td class="d-flex gap-2">
+                    <form th:action="@{/admin/users/{id}/toggle(id=${user.id})}" method="post"><button class="btn btn-sm btn-outline-danger" th:text="${user.enabled ? 'Disable' : 'Enable'}"></button></form>
+                    <form th:action="@{/admin/users/{id}/unlock(id=${user.id})}" method="post"><button class="btn btn-sm btn-outline-secondary">Unlock</button></form>
+                    <form th:action="@{/admin/users/{id}/reset-password(id=${user.id})}" method="post" class="d-flex gap-1">
+                        <input class="form-control form-control-sm" type="password" name="newPassword" minlength="12" placeholder="Temporary password" required>
+                        <button class="btn btn-sm btn-outline-warning">Reset</button>
+                    </form>
+                </td>
+            </tr></tbody>
+        </table></div>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Item reports</h2>
+        <div class="accordion" id="itemsAccordion">
+            <div class="accordion-item" th:each="item : ${items}">
+                <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" th:attr="data-bs-target='#item-' + ${item.id}">
+                    <span th:text="'#' + ${item.id} + ' · ' + ${item.displayCategory} + ' · ' + ${item.status}"></span>
+                </button></h3>
+                <div class="accordion-collapse collapse" th:id="'item-' + ${item.id}" data-bs-parent="#itemsAccordion"><div class="accordion-body">
+                    <p th:text="${item.reportType} + ' at ' + ${item.location} + ' — reporter ' + ${item.reporter?.rollNumber}"></p>
+                    <form th:action="@{/admin/items/{id}/edit(id=${item.id})}" method="post" class="row g-2 mb-2">
+                        <div class="col"><input class="form-control" name="category" th:value="${item.category}" maxlength="40" required></div>
+                        <div class="col"><input class="form-control" name="location" th:value="${item.location}" maxlength="120" required></div>
+                        <div class="col-12"><textarea class="form-control" name="description" maxlength="500" th:text="${item.description}"></textarea></div>
+                        <div class="col-auto"><button class="btn btn-sm btn-primary">Update details</button></div>
+                    </form>
+                    <div class="d-flex gap-2">
+                        <form th:action="@{/admin/items/{id}/status(id=${item.id})}" method="post" class="d-flex gap-2">
+                            <select class="form-select form-select-sm" name="status">
+                                <option value="FOUND">FOUND</option><option value="LOST">LOST</option><option value="CLAIMED">CLAIMED</option><option value="CLOSED">CLOSED</option>
+                            </select><button class="btn btn-sm btn-warning">Resolve status</button>
+                        </form>
+                        <form th:action="@{/admin/items/{id}/delete(id=${item.id})}" method="post" onsubmit="return confirm('Permanently delete this report and its claim history?')">
+                            <button class="btn btn-sm btn-outline-danger">Delete report</button>
+                        </form>
+                    </div>
+                </div></div>
+            </div>
+        </div>
+    </section>
+    <section class="mb-4"><h2 class="h4">Recent claim attempts</h2>
+        <div class="table-responsive"><table class="table table-sm table-bordered bg-white">
+            <thead><tr><th>When</th><th>Student</th><th>Item</th><th>Submitted answers</th><th>Matches</th><th>Result</th></tr></thead>
+            <tbody><tr th:each="a : ${attempts}">
+                <td th:text="${a.attemptTime}"></td><td th:text="${a.claimant.rollNumber}"></td><td th:text="${a.item.id}"></td>
+                <td><pre class="mb-0" th:text="${a.submittedAnswers}"></pre></td><td th:text="${a.matchedFeaturesCount}"></td><td th:text="${a.result}"></td>
+            </tr></tbody>
+        </table></div>
+    </section>
+    <section class="mb-4"><h2 class="h4">Admin activity</h2>
+        <ul class="list-group"><li class="list-group-item" th:each="entry : ${audit}" th:text="${entry.createdAt} + ' — ' + ${entry.actorRollNumber} + ' — ' + ${entry.action} + ' — ' + ${entry.details}"></li></ul>
+    </section>
+</main>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

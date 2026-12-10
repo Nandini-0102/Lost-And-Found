@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - VNR VJIET Lost &amp; Found</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="d-flex align-items-center justify-content-center">
+<div class="content-wrapper" style="width:100%;max-width:450px;border-top:5px solid #003366;">
+    <h3 class="text-center mb-4 brand">Create Account</h3>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <form th:action="@{/register}" method="post">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Roll Number</label>
+            <input type="text" name="rollNumber" class="form-control" pattern="[A-Za-z0-9]{10}" maxlength="10" title="10 letters/digits" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">Password</label>
+            <input type="password" name="password" class="form-control" minlength="12" required>
+            <div class="form-text">At least 12 characters with upper/lowercase letters, a number, and a symbol. Registration is restricted to administrator-approved roll numbers.</div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Register</button>
+    </form>
+    <p class="text-center mt-3 mb-0"><a th:href="@{/login}">Back to login</a></p>
+</div>
+</body>
+</html>

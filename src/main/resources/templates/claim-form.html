@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Claim Item</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container content-wrapper" style="max-width: 650px;">
+    <h2 class="mb-3 brand">Claim Item #<span th:text="${item.id}"></span></h2>
+    <p><strong th:text="${item.displayCategory}"></strong> found at <span th:text="${item.location}"></span>
+       on <span th:text="${item.dateLostFound}"></span></p>
+    <p class="text-muted" th:text="${item.description}"></p>
+    <div class="alert alert-info">Describe up to 5 features you remember. At least 4 must exactly match the finder’s private notes. Photos and private features are hidden. Avoid guessing; your attempts are limited.</div>
+
+    <form th:action="@{/claims/{id}/submit(id=${item.id})}" method="post">
+        <input type="text" name="claimantFeatures" class="form-control mb-2" placeholder="Feature 1" required>
+        <input type="text" name="claimantFeatures" class="form-control mb-2" placeholder="Feature 2" required>
+        <input type="text" name="claimantFeatures" class="form-control mb-2" placeholder="Feature 3" required>
+        <input type="text" name="claimantFeatures" class="form-control mb-2" placeholder="Feature 4">
+        <input type="text" name="claimantFeatures" class="form-control mb-3" placeholder="Feature 5">
+        <button type="submit" class="btn btn-warning w-100">Verify &amp; Claim</button>
+    </form>
+    <a th:href="@{/dashboard}" class="mt-3 d-block text-center">Back to Dashboard</a>
+</div>
+</body>
+</html>

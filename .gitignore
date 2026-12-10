@@ -1,0 +1,9 @@
+target/
+data/
+*.log
+*.trace.db
+.idea/
+.vscode/
+*.iml
+.env
+application-local.properties

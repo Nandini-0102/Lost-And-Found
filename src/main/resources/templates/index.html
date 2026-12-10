@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Lost &amp; Found Dashboard</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container content-wrapper">
+    <h1 class="text-center mb-4 brand">VNR VJIET Campus Lost &amp; Found</h1>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="d-flex justify-content-center gap-3 mb-4">
+        <a th:href="@{/items/report-lost}" class="btn btn-danger btn-lg shadow-sm">I Lost Something</a>
+        <a th:href="@{/items/report-found}" class="btn btn-success btn-lg shadow-sm">I Found Something</a>
+    </div>
+    <div class="alert alert-info" th:if="${!#lists.isEmpty(matchingFound)}">
+        <strong>Possible matches for your lost reports</strong>
+        <ul class="mb-0"><li th:each="match : ${matchingFound}">
+            <span th:text="${match.displayCategory}"></span> found at <span th:text="${match.location}"></span>
+            <span th:text="${match.dateLostFound}"></span>
+        </li></ul>
+    </div>
+
+    <h3 style="border-bottom: 2px solid #003366; padding-bottom: 10px;">Recently Reported Items</h3>
+    <form method="get" th:action="@{/dashboard}" class="row g-2 my-3">
+        <div class="col-md-5"><input class="form-control" name="q" th:value="${q}" placeholder="Search category, location, description"></div>
+        <div class="col-md-3"><select class="form-select" name="type">
+            <option value="">All report types</option><option value="LOST" th:selected="${selectedType == 'LOST'}">Lost</option>
+            <option value="FOUND" th:selected="${selectedType == 'FOUND'}">Found</option>
+        </select></div>
+        <div class="col-md-3"><select class="form-select" name="status">
+            <option value="">All statuses</option>
+            <option th:each="s : ${T(com.campus.lostandfound.model.ItemStatus).values()}" th:value="${s}" th:text="${s}" th:selected="${selectedStatus == s.name()}"></option>
+        </select></div>
+        <div class="col-md-1"><button class="btn btn-primary w-100">Go</button></div>
+    </form>
+    <div class="table-responsive">
+    <table class="table table-hover table-bordered bg-white mt-3 shadow-sm align-middle">
+        <thead style="background-color: #003366; color: white;">
+            <tr><th>ID</th><th>Type</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${items}">
+                <td th:text="${item.id}" class="fw-bold"></td>
+                <td th:text="${item.reportType}"></td>
+                <td th:text="${item.displayCategory}"></td>
+                <td th:text="${item.location}"></td>
+                <td th:text="${item.dateLostFound}"></td>
+                <td>
+                    <span class="badge px-3 py-2" th:classappend="${item.status.name() == 'CLAIMED' ? 'bg-secondary' : (item.status.name() == 'FOUND' ? 'bg-success' : (item.status.name() == 'LOST' ? 'bg-danger' : 'bg-warning text-dark'))}"
+                          th:text="${item.status}"></span>
+                </td>
+                <td>
+                    <a th:if="${item.status.name() == 'FOUND' and (item.reporter == null or item.reporter.rollNumber != #authentication.name)}"
+                       th:href="@{/claims/{id}(id=${item.id})}" class="btn btn-warning btn-sm">Claim</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(items)}"><td colspan="7" class="text-center text-muted">No items reported yet.</td></tr>
+        </tbody>
+    </table>
+    <nav th:if="${itemPage.totalPages > 1}" aria-label="Report pages">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${itemPage.first ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/dashboard(page=${itemPage.number - 1},q=${q},status=${selectedStatus},type=${selectedType})}">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link" th:text="${itemPage.number + 1 + ' / ' + itemPage.totalPages}"></span></li>
+            <li class="page-item" th:classappend="${itemPage.last ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/dashboard(page=${itemPage.number + 1},q=${q},status=${selectedStatus},type=${selectedType})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>My reports</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container content-wrapper">
+    <h1 class="brand">My reports</h1>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <div class="card p-3 mb-3" th:each="item : ${items}">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div><h2 class="h5" th:text="'#' + ${item.id} + ' · ' + ${item.reportType} + ' · ' + ${item.displayCategory}"></h2>
+                <p class="mb-1" th:text="${item.location} + ' · ' + ${item.dateLostFound} + ' · ' + ${item.status}"></p>
+                <p th:text="${item.description}"></p></div>
+            <div class="d-flex gap-2 align-items-start" th:if="${item.status.name() != 'CLAIMED'}">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/items/{id}/edit(id=${item.id})}">Edit</a>
+                <form th:action="@{/items/{id}/delete(id=${item.id})}" method="post" onsubmit="return confirm('Delete this report?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted" th:if="${#lists.isEmpty(items)}">You have not created any reports yet.</p>
+</main>
+</body></html>

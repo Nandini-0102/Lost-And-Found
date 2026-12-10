@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Report a Found Item</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container content-wrapper" style="max-width: 650px;">
+    <h2 class="mb-4 brand">Report a Found Item</h2>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <form th:action="@{/items/report}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="reportType" value="FOUND">
+        <div class="mb-3">
+            <label class="form-label">Category</label>
+            <select name="category" id="category" class="form-select" required>
+                <option>Mobile Phone</option><option>Laptop</option><option>Wallet</option><option>ID Card</option>
+                <option>Keys</option><option>Bag</option><option>Water Bottle</option><option>Earphones</option><option>Other</option>
+            </select>
+        </div>
+        <div class="mb-3" id="otherBox" style="display:none;">
+            <label class="form-label">Describe the category</label>
+            <input type="text" name="otherCategory" class="form-control" maxlength="100">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" maxlength="120" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="dateLostFound" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3" maxlength="500" required></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Photo (optional, max 2 MB)</label>
+            <input type="file" name="photo" class="form-control" accept=".jpg,.jpeg,.png,.gif">
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-bold">5 identifying features (kept hidden from claimants)</label>
+            <div class="form-text mb-2">e.g. cracked screen, case colour, sticker, lock-screen image, damage. Do NOT put these in the description.</div>
+            <input type="text" name="features" class="form-control mb-2" placeholder="Feature 1" required>
+            <input type="text" name="features" class="form-control mb-2" placeholder="Feature 2" required>
+            <input type="text" name="features" class="form-control mb-2" placeholder="Feature 3" required>
+            <input type="text" name="features" class="form-control mb-2" placeholder="Feature 4" required>
+            <input type="text" name="features" class="form-control mb-2" placeholder="Feature 5" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Submit</button>
+    </form>
+    <a th:href="@{/dashboard}" class="mt-3 d-block text-center">Back to Dashboard</a>
+</div>
+<script>
+    document.getElementById('category').addEventListener('change', function () {
+        document.getElementById('otherBox').style.display = this.value === 'Other' ? 'block' : 'none';
+    });
+</script>
+</body>
+</html>

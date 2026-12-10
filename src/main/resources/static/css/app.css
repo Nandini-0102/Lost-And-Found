@@ -1,0 +1,16 @@
+body {
+    background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.55)), url('/vnr.webp') center/cover fixed;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+.content-wrapper {
+    background: rgba(255,255,255,.94);
+    padding: 32px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    margin-top: 4vh;
+    margin-bottom: 4vh;
+}
+.brand { color: #003366; font-weight: bold; }
+.btn-primary { background-color: #003366; border: none; }
+.btn-primary:hover { background-color: #002244; }

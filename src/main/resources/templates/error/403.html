@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Not allowed</title><link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="container content-wrapper text-center" style="max-width:600px;">
+    <h2 class="text-danger">Access Denied</h2>
+    <p th:text="${error != null} ? ${error} : 'You do not have permission to view this page.'"></p>
+    <a th:href="@{/dashboard}" class="btn btn-primary">Back to Dashboard</a>
+</div>
+</body>
+</html>

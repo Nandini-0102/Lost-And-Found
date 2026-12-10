@@ -1,0 +1,45 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Security Desk</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container content-wrapper">
+    <h1 class="brand mb-3">Security desk</h1>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <p>Record physical custody when an item is handed to the desk. For verified claims, check the claimant’s campus ID against the listed roll number before confirming handover.</p>
+    <div class="table-responsive mb-5"><table class="table table-bordered bg-white align-middle">
+        <thead><tr><th>Item</th><th>Type / category</th><th>Location</th><th>Reporter</th><th>Status</th><th>Claimant</th><th>Submitted answers</th><th>Action</th></tr></thead>
+        <tbody><tr th:each="item : ${items}">
+            <td th:text="${item.id}"></td>
+            <td th:text="${item.reportType} + ' · ' + ${item.displayCategory}"></td>
+            <td th:text="${item.location}"></td>
+            <td th:text="${item.reporter?.rollNumber}"></td>
+            <td th:text="${item.status}"></td>
+            <td th:with="verified=${verifiedByItem[item.id]}"
+                th:text="${item.status.name() == 'VERIFIED_PENDING_HANDOVER' and verified != null ? verified.claimant.rollNumber : '—'}"></td>
+            <td th:with="verified=${verifiedByItem[item.id]}"
+                th:text="${item.status.name() == 'VERIFIED_PENDING_HANDOVER' and verified != null ? verified.submittedAnswers : '—'}"></td>
+            <td>
+                <form th:if="${item.status.name() == 'AWAITING_SECURITY'}" th:action="@{/security/receive/{id}(id=${item.id})}" method="post">
+                    <button class="btn btn-primary btn-sm">Record custody</button>
+                </form>
+                <form th:if="${item.status.name() == 'VERIFIED_PENDING_HANDOVER'}" th:action="@{/security/approve/{id}(id=${item.id})}" method="post"
+                      onsubmit="return confirm('Confirm you checked the claimant’s campus ID and handed over the item?')">
+                    <button class="btn btn-success btn-sm">Confirm ID &amp; handover</button>
+                </form>
+            </td>
+        </tr></tbody>
+    </table></div>
+    <h2 class="h4">Recent claim attempts</h2>
+    <div class="table-responsive"><table class="table table-sm table-bordered bg-white">
+        <thead><tr><th>Time</th><th>Student</th><th>Item</th><th>Answers</th><th>Matches</th><th>Result</th></tr></thead>
+        <tbody><tr th:each="attempt : ${attempts}">
+            <td th:text="${attempt.attemptTime}"></td><td th:text="${attempt.claimant.rollNumber}"></td><td th:text="${attempt.item.id}"></td>
+            <td><pre class="mb-0" th:text="${attempt.submittedAnswers}"></pre></td><td th:text="${attempt.matchedFeaturesCount}"></td><td th:text="${attempt.result}"></td>
+        </tr></tbody>
+    </table></div>
+</main>
+</body></html>
